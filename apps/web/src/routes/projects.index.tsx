@@ -39,8 +39,8 @@ function ProjectsPage() {
                 <p className="font-heading text-2xl font-medium">
                   <span className="group-hover:underline">
                     {project.frontmatter.name}
-                  </span>{" "}
-                  — {new Date(project.frontmatter.dateStart).getFullYear()}
+                  </span>
+                  , {new Date(project.frontmatter.dateStart).getFullYear()}
                 </p>
                 <p className="text-sm text-foreground/80">
                   {project.frontmatter.shortDescription}

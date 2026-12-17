@@ -16,6 +16,12 @@ interface App {
 
 const apps: App[] = [
   {
+    name: "ChainOS",
+    imageUrl: "/assets/apps/chainos.webp",
+    description: "A lightweight, self-hosted workflow automation platform",
+    link: "https://chainos.run",
+  },
+  {
     name: "Tahleel",
     imageUrl: "/assets/apps/tahleel.png",
     description: "A Quran reading app",
