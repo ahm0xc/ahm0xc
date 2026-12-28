@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { formatDate } from "date-fns";
 
-import Container from "~/components/container";
+import { HoverList, PageHeader } from "~/components/design-system/primitives";
 import { loadWritings } from "~/lib/route-content";
 
 export const Route = createFileRoute("/writing/")({
@@ -22,21 +23,39 @@ function WritingPage() {
   const writings = Route.useLoaderData();
 
   return (
-    <Container className="w-full pt-32 md:pt-48">
-      <h1 className="mb-2 font-heading text-3xl font-bold">Writings</h1>
-      <p className="mb-12 text-sm text-foreground/80 md:text-base">
-        By <Link to="/">Ahmed</Link>
-      </p>
-      <p className="mb-4 text-foreground/80">Here's a list of my writing:</p>
-      <ul className="list-inside list-disc space-y-2 text-foreground/90">
-        {writings.map((writing) => (
-          <li key={writing.slug} className="text-base md:text-lg">
-            <Link to="/writing/$slug" params={{ slug: writing.slug }}>
-              {writing.frontmatter.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </Container>
+    <>
+      <PageHeader title="Writing">
+        <p>
+          Notes on databases, backends and the tools I try, by{" "}
+          <Link to="/" className="ds-inline-link">
+            Ahmed
+          </Link>
+          .
+        </p>
+      </PageHeader>
+      <div className="px-6 pt-4 laptop:px-8">
+        <HoverList>
+          {writings
+            .toSorted((a, b) =>
+              b.frontmatter.date.localeCompare(a.frontmatter.date)
+            )
+            .map((writing) => (
+              <Link
+                key={writing.slug}
+                to="/writing/$slug"
+                params={{ slug: writing.slug }}
+                className="ds-list-row ds-focus-ring"
+              >
+                <span className="min-w-0 truncate">
+                  {writing.frontmatter.title}
+                </span>
+                <span className="ds-list-row-meta tabular-nums">
+                  {formatDate(new Date(writing.frontmatter.date), "d MMM yyyy")}
+                </span>
+              </Link>
+            ))}
+        </HoverList>
+      </div>
+    </>
   );
 }

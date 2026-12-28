@@ -1,10 +1,9 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { formatDate } from "date-fns";
 
-import Container from "~/components/container";
+import { PageHeader, Tag } from "~/components/design-system/primitives";
 import { MdxArticle } from "~/components/mdx-article";
 import { loadProject, loadProjectSlugs } from "~/lib/route-content";
-import { cn } from "~/lib/utils";
 
 export const Route = createFileRoute("/projects/$slug")({
   loader: async ({ params }) => {
@@ -46,81 +45,101 @@ export const Route = createFileRoute("/projects/$slug")({
   component: ProjectPage,
 });
 
+function MetaBlock({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <p className="ds-pm text-(--ds-faint)">{title}</p>
+      {children}
+    </div>
+  );
+}
+
 function ProjectPage() {
   const { html, frontmatter } = Route.useLoaderData();
 
   return (
-    <div>
-      <Container className="mx-auto max-w-3xl pt-36">
-        <div className="flex flex-col items-center justify-center">
-          <h1 className="font-heading text-5xl font-semibold">
-            {frontmatter.name}
-          </h1>
-          <p className="mt-2 text-xl text-foreground/80 italic">
-            {frontmatter.type}, {new Date(frontmatter.dateStart).getFullYear()}
-          </p>
-        </div>
+    <>
+      <PageHeader
+        title={frontmatter.name}
+        back={
+          <Link
+            to="/projects"
+            className="ds-nav w-fit text-(--ds-secondary) transition-colors hover:text-(--ds-ink-strong)"
+          >
+            ← Projects
+          </Link>
+        }
+      >
+        <p>
+          {frontmatter.type}, {new Date(frontmatter.dateStart).getFullYear()}
+        </p>
+      </PageHeader>
+      <div className="px-6 laptop:px-8">
         <img
           src={frontmatter.banner}
-          className="mt-8 aspect-video h-auto w-full bg-muted"
+          className="aspect-video w-full rounded-[14px] bg-(--ds-card) object-cover"
           alt=""
         />
-        <div className="mt-4 flex flex-col gap-8 md:flex-row-reverse md:gap-6">
-          <div className="space-y-6 md:flex-1">
-            <p>Overview</p>
-            <div className="mt-1 space-y-2 text-[15px] text-foreground/80">
+      </div>
+      <div className="mt-10 grid gap-8 px-6 tablet:grid-cols-[minmax(0,1fr)_200px] laptop:px-8">
+        <div className="flex flex-col gap-8">
+          <MetaBlock title="Overview">
+            <div className="ds-pl flex flex-col gap-3 text-pretty text-(--ds-muted)">
               {frontmatter.overview.split("\\n").map((line, index) => (
                 <p key={`${index}-${line}`}>{line}</p>
               ))}
             </div>
-            {frontmatter.team && frontmatter.team.length > 1 && (
-              <div>
-                <p>Team</p>
-                <ul className="mt-1 text-[15px] text-foreground/80">
-                  {frontmatter.team.map((member) => {
-                    const [name, href] = member.split("|");
-                    return (
-                      <li key={member}>
-                        {href ? (
-                          <a href={href} className="underline">
-                            {name}
-                          </a>
-                        ) : (
-                          name
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            )}
-          </div>
-          <div className="space-y-6 md:flex-1">
-            <p>Timeline</p>
-            <p className="mt-1 text-[15px] text-foreground/80">
+          </MetaBlock>
+          {frontmatter.team && frontmatter.team.length > 1 && (
+            <MetaBlock title="Team">
+              <ul className="ds-pl flex flex-col gap-1 text-(--ds-muted)">
+                {frontmatter.team.map((member) => {
+                  const [name, href] = member.split("|");
+                  return (
+                    <li key={member}>
+                      {href ? (
+                        <a href={href} className="ds-inline-link">
+                          {name}
+                        </a>
+                      ) : (
+                        name
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </MetaBlock>
+          )}
+        </div>
+        <div className="flex flex-col gap-8">
+          <MetaBlock title="Timeline">
+            <p className="ds-pm text-(--ds-muted) tabular-nums">
               {formatDate(new Date(frontmatter.dateStart), "d MMM, yyyy")}
               {frontmatter.dateEnd && " — "}
               {frontmatter.dateEnd &&
                 formatDate(new Date(frontmatter.dateEnd), "d MMM, yyyy")}
             </p>
-            <p>Tools</p>
-            <ul className="mt-1 text-[15px] text-foreground/80">
+          </MetaBlock>
+          <MetaBlock title="Tools">
+            <ul className="flex flex-wrap gap-1.5">
               {frontmatter.tools.map((tool) => (
-                <li key={tool}>{tool}</li>
+                <li key={tool}>
+                  <Tag>{tool}</Tag>
+                </li>
               ))}
             </ul>
-          </div>
+          </MetaBlock>
         </div>
-      </Container>
-      <Container className="mt-10">
-        <MdxArticle
-          className={cn(
-            "prose pt-6 prose-stone dark:prose-invert",
-            "prose-h2:mt-12 prose-h2:mb-2"
-          )}
-          html={html}
-        />
-      </Container>
-    </div>
+      </div>
+      <div className="mt-12 px-6 laptop:px-8">
+        <MdxArticle className="ds-prose prose" html={html} />
+      </div>
+    </>
   );
 }

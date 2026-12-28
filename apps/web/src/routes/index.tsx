@@ -1,90 +1,168 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { formatDate } from "date-fns";
 
-import Container from "~/components/container";
-import { loadProjects } from "~/lib/route-content";
+import {
+  ArrowIcon,
+  HoverList,
+  PageHeader,
+  RowLink,
+  Section,
+} from "~/components/design-system/primitives";
+import { loadProjects, loadWritings } from "~/lib/route-content";
 
 export const Route = createFileRoute("/")({
-  loader: () => loadProjects(),
+  loader: async () => {
+    const [projects, writings] = await Promise.all([
+      loadProjects(),
+      loadWritings(),
+    ]);
+    return { projects, writings };
+  },
   component: HomePage,
 });
 
+const rowLinkClass = "ds-row-link ds-focus-ring ds-pl group";
+
 function HomePage() {
-  const projects = Route.useLoaderData();
+  const { projects, writings } = Route.useLoaderData();
 
   return (
-    <Container className="pt-32 md:pt-48">
-      <section className="flex flex-col">
-        <h1 className="font-heading text-3xl font-bold">Saif Ahmed</h1>
-        <p className="mt-2 text-xl text-muted-foreground">
-          Full-stack Developer &amp; Infrastructural Engineer.
+    <>
+      <PageHeader title="Saif Ahmed">
+        <p>Full-stack Developer &amp; Infrastructural Engineer.</p>
+        <p>
+          I'm Ahmed aka <span className="ds-inline-code">ahm0xc</span>,
+          self-taught polyglot developer with expertise spanning web, mobile,
+          desktop, and CLI applications. Experienced in building scalable
+          infrastructure and architecting full-stack solutions from the ground
+          up.
         </p>
-        <div className="mt-10">
-          <p className="text-foreground/80">
-            I'm Ahmed aka{" "}
-            <span className="font-semibold text-foreground">ahm0xc</span>,
-            self-taught polyglot developer with expertise spanning web, mobile,
-            desktop, and CLI applications. Experienced in building scalable
-            infrastructure and architecting full-stack solutions from the ground
-            up.
-            <br />
-            <br />
-            Passionate about entrepreneurship and creating products that are
-            fast and scalable. I have been coding since 2020, which has taught
-            me invaluable lessons about building robust, scalable software.
-          </p>
-        </div>
-        <p className="mt-10 font-heading text-lg text-muted-foreground">
-          Reach me at{" "}
+        <p>
+          Passionate about entrepreneurship and creating products that are fast
+          and scalable. I have been coding since 2020, which has taught me
+          invaluable lessons about building robust, scalable software.
+        </p>
+        <div className="flex items-center gap-3 pt-2">
           <a
             href="mailto:ahm0xc@proton.me"
-            className="text-foreground underline underline-offset-2"
+            className="ds-button ds-button-primary"
           >
+            Email me
+          </a>
+          <Link to="/apps" className="ds-button ds-button-secondary">
+            See my apps
+          </Link>
+        </div>
+      </PageHeader>
+
+      <Section id="work" label="Work" title="Where I have worked">
+        <div className="flex flex-col border-t border-(--ds-line)">
+          {works.map((work) => (
+            <div
+              key={`${work.title}-${work.company}`}
+              className="flex flex-col gap-0.5 border-b border-(--ds-line) py-3"
+            >
+              <div className="flex flex-col justify-between gap-x-4 tablet:flex-row tablet:items-baseline">
+                <h3 className="ds-pl text-(--ds-ink)">
+                  {work.title}, {work.company}
+                </h3>
+                <span className="ds-ps shrink-0 text-(--ds-tertiary) tabular-nums">
+                  {work.startDate} — {work.endDate}
+                </span>
+              </div>
+              <p className="ds-pm text-(--ds-muted)">{work.description}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section
+        id="projects"
+        label="Projects"
+        title="Things I have built"
+        className="gap-8"
+      >
+        <HoverList>
+          {projects.map((project) => (
+            <Link
+              key={project.slug}
+              to="/projects/$slug"
+              params={{ slug: project.slug }}
+              className="ds-list-row ds-focus-ring"
+            >
+              <span className="shrink-0">{project.frontmatter.name}</span>
+              <span className="ds-list-row-meta min-w-0 shrink truncate">
+                {project.frontmatter.shortDescription}
+              </span>
+            </Link>
+          ))}
+        </HoverList>
+        <Link to="/projects" className={rowLinkClass}>
+          <span className="flex-1">See all projects</span>
+          <ArrowIcon className="transition-transform duration-150 group-hover:translate-x-0.5" />
+        </Link>
+      </Section>
+
+      <Section
+        id="writing"
+        label="Writing"
+        title="Latest writing"
+        className="gap-8"
+      >
+        <HoverList>
+          {writings
+            .toSorted((a, b) =>
+              b.frontmatter.date.localeCompare(a.frontmatter.date)
+            )
+            .slice(0, 5)
+            .map((writing) => (
+              <Link
+                key={writing.slug}
+                to="/writing/$slug"
+                params={{ slug: writing.slug }}
+                className="ds-list-row ds-focus-ring"
+              >
+                <span className="min-w-0 truncate">
+                  {writing.frontmatter.title}
+                </span>
+                <span className="ds-list-row-meta tabular-nums">
+                  {formatDate(new Date(writing.frontmatter.date), "MMM yyyy")}
+                </span>
+              </Link>
+            ))}
+        </HoverList>
+        <Link to="/writing" className={rowLinkClass}>
+          <span className="flex-1">See all writing</span>
+          <ArrowIcon className="transition-transform duration-150 group-hover:translate-x-0.5" />
+        </Link>
+      </Section>
+
+      <Section
+        id="contact"
+        label="Contact"
+        title="Get in touch"
+        className="gap-8"
+      >
+        <p className="ds-pl text-(--ds-muted)">
+          Reach me at{" "}
+          <a className="ds-inline-link" href="mailto:ahm0xc@proton.me">
             ahm0xc@proton.me
           </a>
         </p>
-        <div className="my-10 h-px w-full bg-muted" />
-        <h2 className="font-heading font-medium">Work</h2>
-        <div className="mt-6 flex flex-col gap-6">
-          {works.map((work) => (
-            <div key={`${work.title}-${work.company}`}>
-              <div className="flex flex-col-reverse justify-between gap-2 sm:flex-row sm:items-center">
-                <h3 className="text-[15px]">
-                  {work.title}, {work.company}
-                </h3>
-                <div className="flex flex-1 items-center gap-2">
-                  <div className="h-px flex-1 border-b-2 border-dotted border-muted" />
-                  <p className="text-sm text-muted-foreground">
-                    {work.startDate} — {work.endDate}
-                  </p>
-                </div>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                {work.description}
-              </p>
-            </div>
-          ))}
+        <div className="flex flex-col gap-3 laptop:flex-row">
+          <RowLink href="https://x.com/ahm0xc" target="_blank" rel="noreferrer">
+            Follow on X
+          </RowLink>
+          <RowLink
+            href="https://www.linkedin.com/in/ahm0xc/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Connect on LinkedIn
+          </RowLink>
         </div>
-        <div className="my-10 h-px w-full bg-muted" />
-        <h2 className="font-heading font-medium">Projects</h2>
-        <div className="mt-6 flex flex-col gap-6">
-          {projects.map((project) => (
-            <div key={project.slug}>
-              <h3 className="text-[15px]">{project.frontmatter.name}</h3>
-              <p className="text-sm text-muted-foreground">
-                {project.frontmatter.shortDescription}
-              </p>
-              <Link
-                to="/projects/$slug"
-                params={{ slug: project.slug }}
-                className="mt-1 text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
-              >
-                view →
-              </Link>
-            </div>
-          ))}
-        </div>
-      </section>
-    </Container>
+      </Section>
+    </>
   );
 }
 

@@ -1,9 +1,8 @@
-import Container from "~/components/container";
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "~/components/ui/tooltip";
+  PageHeader,
+  Section,
+  Tag,
+} from "~/components/design-system/primitives";
 import { cn } from "~/lib/utils";
 
 interface App {
@@ -79,62 +78,96 @@ const apps: App[] = [
   },
 ];
 
+const groups = [
+  {
+    id: "shipped",
+    label: "Shipped",
+    title: "Live and usable",
+    apps: apps.filter((app) => !app.status),
+  },
+  {
+    id: "in-progress",
+    label: "In progress",
+    title: "Being built",
+    apps: apps.filter((app) => app.status === "ongoing"),
+  },
+  {
+    id: "shelved",
+    label: "Shelved",
+    title: "Put down",
+    apps: apps.filter((app) => app.status === "dropped"),
+  },
+];
+
+function AppTile({ app }: { app: App }) {
+  const content = (
+    <>
+      <img
+        src={app.imageUrl}
+        alt=""
+        loading="lazy"
+        className={cn(
+          "size-14 rounded-[12px] object-cover shadow-[0_0_0_1px_var(--ds-hairline)]",
+          app.status === "dropped" && "opacity-60 grayscale"
+        )}
+      />
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="ds-pl text-(--ds-ink)">{app.name}</span>
+          {app.status === "ongoing" ? <Tag tone="blue">Soon</Tag> : null}
+          {app.status === "dropped" ? <Tag>Dropped</Tag> : null}
+        </div>
+        <p className="ds-ps text-pretty text-(--ds-muted)">{app.description}</p>
+      </div>
+    </>
+  );
+
+  const className =
+    "flex h-full flex-col gap-4 rounded-[12px] bg-(--ds-card) p-4";
+
+  if (!app.link) return <div className={className}>{content}</div>;
+
+  return (
+    <a
+      href={app.link}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        className,
+        "ds-focus-ring transition-colors hover:bg-(--ds-card-hover)"
+      )}
+    >
+      {content}
+    </a>
+  );
+}
+
 export default function AppsPage() {
   return (
-    <Container className="pt-32 md:pt-48">
-      <div>
-        <h1 className="font-heading text-3xl font-bold">Wall of Apps</h1>
-        <p className="mt-2 text-base text-pretty text-muted-foreground">
+    <>
+      <PageHeader title="Wall of apps">
+        <p>
           These are a collection of softwares that I built for me or as a part
           of my entrepreneurship.
         </p>
-      </div>
-
-      <section className="mt-10 grid grid-cols-2 sm:grid-cols-3">
-        {apps.map((app) => (
-          <div
-            key={app.name}
-            className={cn(
-              "flex h-full w-full items-center justify-center border-r-4 border-b-4 border-dashed p-6",
-              "nth-last-1:border-r-0 nth-last-1:border-b-0",
-              "nth-last-2:border-b-0",
-              "sm:nth-last-3:border-b-0",
-              "max-sm:nth-[2n]:border-r-0 sm:nth-[3n]:border-r-0"
-            )}
-          >
-            <Tooltip delayDuration={0}>
-              <TooltipTrigger>
-                <div className="relative flex flex-col items-center gap-2">
-                  <img
-                    src={app.imageUrl}
-                    className={cn(
-                      "size-20 rounded-2xl border border-black/5 object-cover dark:border-white/10",
-                      app.status === "dropped" && "opacity-50"
-                    )}
-                    alt=""
-                  />
-                  <span
-                    className={cn(
-                      "text-sm",
-                      app.status === "dropped" && "opacity-50"
-                    )}
-                  >
-                    {app.name}
-                  </span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent>
-                {app.description}{" "}
-                {app.status === "ongoing"
-                  ? "Coming soon..."
-                  : app.status === "dropped"
-                    ? "Dropped the project."
-                    : null}
-              </TooltipContent>
-            </Tooltip>
-          </div>
-        ))}
-      </section>
-    </Container>
+      </PageHeader>
+      {groups.map((group) => (
+        <Section
+          key={group.id}
+          id={group.id}
+          label={group.label}
+          title={group.title}
+          className="gap-8"
+        >
+          <ul className="grid grid-cols-2 gap-3 tablet:grid-cols-3">
+            {group.apps.map((app) => (
+              <li key={app.name}>
+                <AppTile app={app} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ))}
+    </>
   );
 }
