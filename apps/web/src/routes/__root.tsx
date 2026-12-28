@@ -1,5 +1,7 @@
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
+import "@fontsource-variable/source-serif-4";
 import {
   HeadContent,
   Outlet,
@@ -10,10 +12,10 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
 import { Footer } from "~/components/footer";
-import { Navbar } from "~/components/navbar";
+import { MobileHeader, Sidebar } from "~/components/navbar";
 import { ThemeProvider } from "~/components/theme-provider";
 import { TooltipProvider } from "~/components/ui/tooltip";
-import { cn } from "~/lib/utils";
+import "~/styles/design-system.css";
 import "~/styles/globals.css";
 
 export const Route = createRootRoute({
@@ -33,11 +35,24 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.ico" },
     ],
   }),
-  notFoundComponent: () => (
-    <main className="mx-auto max-w-xl pt-36">Page not found</main>
-  ),
+  notFoundComponent: NotFound,
   component: RootDocument,
 });
+
+function NotFound() {
+  return (
+    <div className="flex flex-col gap-6 px-6 laptop:px-8">
+      <h1 className="ds-h1 text-(--ds-ink)">Page not found</h1>
+      <p className="ds-pl text-(--ds-muted)">
+        Nothing lives at this address.{" "}
+        <a className="ds-inline-link" href="/">
+          Go back home
+        </a>
+        .
+      </p>
+    </div>
+  );
+}
 
 function RootDocument() {
   return (
@@ -46,14 +61,12 @@ function RootDocument() {
         <HeadContent />
       </head>
       <body
-        className={cn(
-          "flex min-h-screen flex-col font-sans antialiased",
-          "font-heading-variable"
-        )}
+        className="ds flex min-h-screen flex-col font-sans"
         style={
           {
             "--font-geist-sans": "'Geist Variable', sans-serif",
-            "--font-heading": "'Bricolage Grotesque Variable', sans-serif",
+            "--font-geist-mono": "'Geist Mono Variable', monospace",
+            "--font-heading": "'Source Serif 4 Variable', Georgia, serif",
           } as React.CSSProperties
         }
       >
@@ -61,10 +74,14 @@ function RootDocument() {
         <SpeedInsights />
         <ThemeProvider>
           <TooltipProvider>
-            <Navbar />
-            <main className="w-full flex-1">
-              <Outlet />
-            </main>
+            <MobileHeader />
+            <div className="mx-auto flex w-full max-w-[1248px] flex-1 justify-center">
+              <Sidebar />
+              <main className="relative min-w-0 flex-1 border-(--ds-hairline) pt-10 pb-20 laptop:max-w-[800px] laptop:border-x laptop:pt-32 laptop:pb-28">
+                <Outlet />
+              </main>
+              <div className="hidden w-[224px] shrink-0 laptop:block" />
+            </div>
             <Footer />
           </TooltipProvider>
         </ThemeProvider>

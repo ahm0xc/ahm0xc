@@ -1,76 +1,79 @@
-import * as React from "react";
+import { Link } from "@tanstack/react-router";
 
-import Container from "~/components/container";
-import { Icons } from "~/components/icons";
+import { SectionLabel } from "~/components/design-system/primitives";
 import Signature from "~/components/signature";
 
-const Footer: React.FC = () => {
-  return (
-    <Container className="w-full px-0 pt-10 sm:px-4">
-      <footer className="relative px-4 sm:px-0">
-        <div className="boat-scene" aria-hidden="true">
-          <pre className="boat-art">{String.raw`             |\
-            /:|:\
-           /::|::\
-          /:::|:::\
-         /::::|::::\
-        /_____|_____\
-             |::\::::\
-        _____|:::\_______\
-       /==o==o==o==o==o===\
-      /####################\
-      \####################/`}</pre>
-          <pre className="boat-art boat-art-small boat-art-small-one">{String.raw`    /\
-   /::\
-     |:\
- ___|::\___
- \##o####_/`}</pre>
-          <pre className="boat-art boat-art-small boat-art-small-two">{String.raw`   /\
-  /::\
-    |:\
- __|::\__
- \##o###/`}</pre>
-          <pre className="boat-wake">
-            {"~~~~~ ~~~~~~ ~~~~~ ~~~~~~ ~~~~~ ~~~~~~ ".repeat(12)}
-          </pre>
-          <pre className="boat-water boat-water-back">
-            {"~~~~~ ~~~~~~~~ ~~~~~ ~~~~~~~~ ~~~~~~ ~~~~~~~~ ".repeat(12)}
-          </pre>
-          <pre className="boat-water boat-water-middle">
-            {"~~ ~~~~~~~~ ~~~~~ ~~ ~~~~~~~~ ~~~~~ ~~ ~~~~~~~~ ".repeat(12)}
-          </pre>
-          <pre className="boat-water boat-water-front">
-            {"~~~~~~~ ~~ ~~~~~~~~ ~~~~~~~ ~~ ~~~~~~~~ ~~~~~~~ ".repeat(12)}
-          </pre>
-        </div>
-        <div className="flex h-16 items-center justify-between">
-          <div>
-            <Signature />
-          </div>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://x.com/ahm0xc"
-              aria-label="X (Twitter)"
-              target="_blank"
-              rel="noreferrer"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Icons.twitter className="size-4" />
-            </a>
-            <a
-              href="https://www.linkedin.com/in/ahm0xc/"
-              aria-label="LinkedIn"
-              target="_blank"
-              rel="noreferrer"
-              className="text-muted-foreground transition-colors hover:text-foreground"
-            >
-              <Icons.linkedin className="size-5" />
-            </a>
-          </div>
-        </div>
-      </footer>
-    </Container>
-  );
-};
+const linkClass =
+  "ds-nav w-fit whitespace-nowrap text-(--ds-muted-2) transition-colors hover:text-(--ds-ink-strong)";
 
-export default Footer;
+const siteLinks = [
+  { title: "Home", href: "/" },
+  { title: "Apps", href: "/apps" },
+  { title: "Projects", href: "/projects" },
+  { title: "Writing", href: "/writing" },
+  { title: "Design system", href: "/design-system" },
+] as const;
+
+const socialLinks = [
+  { title: "X", href: "https://x.com/ahm0xc" },
+  { title: "LinkedIn", href: "https://www.linkedin.com/in/ahm0xc/" },
+  { title: "Email", href: "mailto:ahm0xc@proton.me" },
+];
+
+const year = new Date().getFullYear();
+
+function Column({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-6 border-(--ds-line-strong) laptop:w-42 laptop:border-l laptop:py-12">
+      <SectionLabel>{label}</SectionLabel>
+      <div className="flex flex-col gap-1 pl-6 laptop:pl-8">{children}</div>
+    </div>
+  );
+}
+
+export default function Footer() {
+  return (
+    <footer className="w-full bg-(--ds-subtle)">
+      <div className="mx-auto flex w-full max-w-[1248px] flex-col laptop:min-h-[280px] laptop:flex-row">
+        <div className="flex flex-col justify-between gap-8 px-6 py-10 laptop:w-[224px] laptop:shrink-0 laptop:px-7 laptop:py-12">
+          <Signature className="text-(--ds-ink)" />
+          <span className="ds-ps hidden text-(--ds-tertiary) laptop:block">
+            ©{year} ahm0xc
+          </span>
+        </div>
+        <div className="grid flex-1 grid-cols-2 gap-y-10 pb-10 laptop:flex laptop:gap-4 laptop:pb-0">
+          <Column label="Site">
+            {siteLinks.map((link) => (
+              <Link key={link.href} to={link.href} className={linkClass}>
+                {link.title}
+              </Link>
+            ))}
+          </Column>
+          <Column label="Elsewhere">
+            {socialLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                {link.title}
+              </a>
+            ))}
+          </Column>
+          <div className="hidden flex-1 border-l border-(--ds-line-strong) laptop:block" />
+        </div>
+        <span className="ds-ps px-6 pb-10 text-(--ds-tertiary) laptop:hidden">
+          ©{year} ahm0xc
+        </span>
+      </div>
+    </footer>
+  );
+}

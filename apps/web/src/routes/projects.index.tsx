@@ -1,6 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 
-import Container from "~/components/container";
+import { PageHeader } from "~/components/design-system/primitives";
 import { loadProjects } from "~/lib/route-content";
 
 export const Route = createFileRoute("/projects/")({
@@ -22,27 +22,38 @@ function ProjectsPage() {
   const projects = Route.useLoaderData();
 
   return (
-    <Container className="w-full pt-32">
-      <ul className="grid grid-cols-1 gap-8">
+    <>
+      <PageHeader title="Projects">
+        <p>A collection of my projects.</p>
+      </PageHeader>
+      <ul className="grid gap-x-5 gap-y-10 px-6 pt-4 tablet:grid-cols-2 laptop:px-8">
         {projects.map((project) => (
-          <li key={project.slug} className="group text-base md:text-lg">
-            <Link to="/projects/$slug" params={{ slug: project.slug }}>
-              <img
-                src={project.frontmatter.banner.replace(
-                  "/assets/project/",
-                  "/assets/project/mini-"
-                )}
-                className="aspect-video h-auto w-full bg-muted"
-                alt=""
-              />
-              <div className="mt-3">
-                <p className="font-heading text-2xl font-medium">
-                  <span className="group-hover:underline">
-                    {project.frontmatter.name}
-                  </span>
-                  , {new Date(project.frontmatter.dateStart).getFullYear()}
-                </p>
-                <p className="text-sm text-foreground/80">
+          <li key={project.slug} className="min-w-0">
+            <Link
+              to="/projects/$slug"
+              params={{ slug: project.slug }}
+              className="group flex h-full flex-col gap-4 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ds-ink)"
+            >
+              <div className="aspect-video w-full overflow-clip rounded-[14px] bg-(--ds-card)">
+                <img
+                  src={project.frontmatter.banner.replace(
+                    "/assets/project/",
+                    "/assets/project/mini-"
+                  )}
+                  className="size-full object-cover transition-[filter] duration-200 group-hover:brightness-[0.96]"
+                  loading="lazy"
+                  alt=""
+                />
+              </div>
+              <div className="flex flex-col gap-2">
+                <span className="ds-ps text-(--ds-muted)">
+                  {project.frontmatter.type},{" "}
+                  {new Date(project.frontmatter.dateStart).getFullYear()}
+                </span>
+                <h2 className="ds-pl text-(--ds-ink) transition-colors group-hover:text-(--ds-ink-strong)">
+                  {project.frontmatter.name}
+                </h2>
+                <p className="ds-pm text-pretty text-(--ds-muted)">
                   {project.frontmatter.shortDescription}
                 </p>
               </div>
@@ -50,6 +61,6 @@ function ProjectsPage() {
           </li>
         ))}
       </ul>
-    </Container>
+    </>
   );
 }

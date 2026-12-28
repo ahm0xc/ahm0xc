@@ -1,11 +1,10 @@
 import { Link, createFileRoute, notFound } from "@tanstack/react-router";
+import { formatDate } from "date-fns";
 
-import Container from "~/components/container";
-import { Icons } from "~/components/icons";
+import { PageHeader } from "~/components/design-system/primitives";
 import { MdxArticle } from "~/components/mdx-article";
 import { Toc } from "~/components/toc";
 import { loadWriting, loadWritingSlugs } from "~/lib/route-content";
-import { cn } from "~/lib/utils";
 
 export const Route = createFileRoute("/writing/$slug")({
   loader: async ({ params }) => {
@@ -49,32 +48,34 @@ function WritingArticle() {
   const { html, frontmatter, toc } = Route.useLoaderData();
 
   return (
-    <div className="lg:flex">
-      <div className="hidden flex-1 lg:block" />
-      <Container className="mx-auto max-w-xl pt-36">
-        <Link
-          to="/writing"
-          className="mb-4 flex items-center gap-2 text-foreground/70"
-        >
-          <Icons.arrowMoveUpLeft className="size-4" />
-          <span>Back</span>
-        </Link>
-        <h1 className="font-heading text-5xl">{frontmatter.title}</h1>
-        <p className="mt-2 text-sm text-foreground/80">
-          By <Link to="/">Ahmed</Link>
+    <>
+      <PageHeader
+        title={frontmatter.title}
+        back={
+          <Link
+            to="/writing"
+            className="ds-nav w-fit text-(--ds-secondary) transition-colors hover:text-(--ds-ink-strong)"
+          >
+            ← Writing
+          </Link>
+        }
+      >
+        <p className="ds-ps text-(--ds-tertiary)">
+          {formatDate(new Date(frontmatter.date), "d MMMM yyyy")} · By{" "}
+          <Link
+            to="/"
+            className="transition-colors hover:text-(--ds-ink-strong)"
+          >
+            Ahmed
+          </Link>
         </p>
-        <MdxArticle
-          className={cn(
-            "prose pt-6 prose-stone dark:prose-invert",
-            "prose-headings:font-heading",
-            "prose-h2:mt-12 prose-h2:mb-2"
-          )}
-          html={html}
-        />
-      </Container>
-      <div className="hidden flex-1 lg:flex">
-        <Toc items={toc} className="sticky top-24 mt-36 ml-8 h-fit" />
+      </PageHeader>
+      <div className="px-6 laptop:px-8">
+        <MdxArticle className="ds-prose prose" html={html} />
       </div>
-    </div>
+      <div className="pointer-events-none absolute inset-y-0 left-full hidden w-[224px] pt-32 pb-28 pl-7 desktop:block">
+        <Toc items={toc} className="pointer-events-auto sticky top-24" />
+      </div>
+    </>
   );
 }
