@@ -9,7 +9,7 @@
   "sortImports": {
     "newlinesBetween": true,
     "groups": [
-      "pnpm",
+      "bun",
       "builtin",
       "react",
       "reactNative",
@@ -22,8 +22,8 @@
     ],
     "customGroups": [
       {
-        "groupName": "pnpm",
-        "elementNamePattern": ["pnpm", "pnpm:*"]
+        "groupName": "bun",
+        "elementNamePattern": ["bun", "bun:*"]
       },
       {
         "groupName": "react",

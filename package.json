@@ -2,15 +2,15 @@
   "name": "ahm0xc",
   "version": "0.0.1",
   "type": "module",
-  "packageManager": "pnpm@10.0.0",
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "check": "pnpm run check-types && pnpm run fmt:check && pnpm run lint",
+    "check": "bun run check-types && bun run fmt:check && bun run lint",
     "check-types": "turbo check-types",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "doctor": "pnpm --filter web run doctor",
+    "doctor": "bun run --cwd apps/web doctor",
     "fmt": "oxfmt \"apps/**/*.{ts,tsx,js,jsx,mdx}\" \"packages/**/*.{ts,tsx,js,jsx,mdx}\"",
     "fmt:check": "oxfmt --check \"apps/**/*.{ts,tsx,js,jsx,mdx}\" \"packages/**/*.{ts,tsx,js,jsx,mdx}\"",
     "prepare": "lefthook install"
@@ -23,5 +23,10 @@
   },
   "peerDependencies": {
     "typescript": "~7.0.2"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "trustedDependencies": ["lefthook"]
 }
